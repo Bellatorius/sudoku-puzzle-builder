@@ -457,7 +457,21 @@ static func _cube() -> Dictionary:
 			for k in 9:
 				box.append(at.call((b / 3) * 3 + k / 3, (b % 3) * 3 + k % 3))
 			units.append(box)
-	return {"n": 9, "units": units, "pos": pos, "polys": polys, "grids": []}
+	# The three faces as 9x9 grids for the board (2026-12-02): faces[f] = its 81 cells in reading order (row, column as
+	# seen on screen), face_axes[f] = [column step, row step, top-left corner] in the same units as pos (_iso), so the
+	# board draws each face as a normal 9x9 grid slanted into place. Order: top, left, right.
+	var faces: Array = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+	for r in 9:
+		for c in 9:
+			faces[0].append(index[Vector3i(c, 8, r)])
+			faces[1].append(index[Vector3i(c, 8 - r, 8)])
+			faces[2].append(index[Vector3i(8, 8 - r, 8 - c)])
+	var axes := [
+		[_iso(Vector3(1, 0, 0)), _iso(Vector3(0, 0, 1)), _iso(Vector3(0, 9, 0))],
+		[_iso(Vector3(1, 0, 0)), _iso(Vector3(0, -1, 0)), _iso(Vector3(0, 9, 9))],
+		[_iso(Vector3(0, 0, -1)), _iso(Vector3(0, -1, 0)), _iso(Vector3(9, 9, 9))],
+	]
+	return {"n": 9, "units": units, "pos": pos, "polys": polys, "grids": [], "faces": faces, "face_axes": axes}
 
 
 static func _iso(p: Vector3) -> Vector2:

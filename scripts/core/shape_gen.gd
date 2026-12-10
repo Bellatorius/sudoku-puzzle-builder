@@ -7,7 +7,8 @@ extends RefCounted
 ## down from beginner to master, on any shape.
 
 const LEVELS := ["beginner", "easy", "medium", "hard", "expert", "master"]
-const ADD_BACK := {"beginner": 0.45, "easy": 0.32, "medium": 0.21, "hard": 0.10, "expert": 0.0, "master": 0.0}
+## (Easy / Medium raised 2026-12-10 by about 2 givens per 81 cells, like the packs: tools/add_givens.py)
+const ADD_BACK := {"beginner": 0.45, "easy": 0.355, "medium": 0.245, "hard": 0.10, "expert": 0.0, "master": 0.0}
 const MASTER_TRIES := 3
 const CHECK_NODES := 4000     # search nodes per uniqueness check; a check that gives up keeps the given
 const VERIFY_NODES := 400000  # the final full check; a puzzle it can't settle is thrown away
