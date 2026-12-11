@@ -11,7 +11,7 @@ extends RefCounted
 ##   id, n (digits 1..n), cells (count),
 ##   units: Array[PackedInt32Array],
 ##   pos:   PackedVector2Array, each cell's centre (drawing units: a square cell is 1 x 1),
-##   polys: Array, per cell an Array of PackedVector2Array outlines (a cube edge cell shows on two faces),
+##   polys: Array, per cell an Array of PackedVector2Array outlines,
 ##   grids: Array[PackedInt32Array], for multi-grid shapes each 9x9 grid's 81 cells in reading order,
 ##   sym:   PackedInt32Array, the cell mirrored / turned 180° onto each cell (-1 = none), used to remove
 ##          givens in matching pairs,
@@ -37,18 +37,15 @@ extends RefCounted
 ##   a straight run of cells (a run of 7 holds 1-7).
 ##   triangular: a triangle of 81 small triangles, digits 1-9; each of its 9 triangles of 9 holds 1-9; no digit
 ##   repeats along a straight line of upward triangles (the three edges, 9 long, hold 1-9) or of downward ones.
-##   cube: the three faces of a 9x9x9 cube seen from a corner (217 cells; edge cells belong to two faces, the
-##   corner to three); each face's rows, columns and 3x3 boxes hold 1-9.
 
 const VARIANTS := ["tiny", "giant_12", "giant_16", "twin", "dual", "triple", "gattai", "quad", "windmill", "flower",
-	"samurai", "samurai_x", "jigsaw_samurai", "six_grid", "decathlon", "circular", "hexagonal", "triangular", "cube"]
+	"samurai", "samurai_x", "jigsaw_samurai", "six_grid", "decathlon", "circular", "hexagonal", "triangular"]
 
 const NAMES := {
 	"tiny": "Tiny 4x4", "giant_12": "Giant 12x12", "giant_16": "Giant 16x16", "twin": "Twin", "dual": "Dual",
 	"triple": "Triple", "gattai": "Gattai-3", "quad": "Quad", "windmill": "Windmill", "flower": "Flower",
 	"samurai": "Samurai", "samurai_x": "Samurai X", "jigsaw_samurai": "Jigsaw Samurai", "six_grid": "Six-Grid",
 	"decathlon": "Decathlon", "circular": "Circular", "hexagonal": "Hexagonal", "triangular": "Triangular",
-	"cube": "3D Cube",
 }
 
 ## top-left corner of each 9x9 grid, in cells
@@ -98,7 +95,6 @@ static func shape(variant: String, regions: Array = []) -> Dictionary:
 		"circular": sh = _circular()
 		"hexagonal": sh = _hexagonal()
 		"triangular": sh = _triangular()
-		"cube": sh = _cube()
 		_:
 			if not GRIDS.has(variant):
 				push_error("unknown shape variant " + variant)
@@ -409,77 +405,6 @@ static func _in_region(r: int, j: int, R: int, J: int) -> bool:
 	if J % 2 == 0:   # up: apex at top, width grows downward
 		return abs(x - bx) <= y * 0.5 + 0.001 and y <= 3.0
 	return abs(x - bx) <= (3.0 - y) * 0.5 + 0.001
-
-
-static func _cube() -> Dictionary:
-	# cubies (x, y, z) in 0..8 with x, y or z = 8: faces X (x = 8, right), Y (y = 8, top), Z (z = 8, left)
-	var keys: Array = []
-	for y in range(8, -1, -1):
-		for z in 9:
-			for x in 9:
-				if x == 8 or y == 8 or z == 8:
-					keys.append(Vector3i(x, y, z))
-	var index := {}
-	var pos := PackedVector2Array()
-	var polys: Array = []
-	for i in keys.size():
-		var k: Vector3i = keys[i]
-		index[k] = i
-		var stickers: Array = []
-		if k.x == 8:
-			stickers.append(_face_poly(Vector3(9, k.y, k.z), Vector3(0, 1, 0), Vector3(0, 0, 1)))
-		if k.y == 8:
-			stickers.append(_face_poly(Vector3(k.x, 9, k.z), Vector3(1, 0, 0), Vector3(0, 0, 1)))
-		if k.z == 8:
-			stickers.append(_face_poly(Vector3(k.x, k.y, 9), Vector3(1, 0, 0), Vector3(0, 1, 0)))
-		var c := Vector2.ZERO
-		for s in stickers:
-			c += (s[0] + s[1] + s[2] + s[3]) / 4.0
-		pos.append(c / stickers.size())
-		polys.append(stickers)
-	var units: Array = []
-	for face in 3:
-		var at := func(u: int, v: int) -> int:
-			match face:
-				0: return index[Vector3i(8, u, v)]
-				1: return index[Vector3i(u, 8, v)]
-			return index[Vector3i(u, v, 8)]
-		for a in 9:
-			var l1 := PackedInt32Array()
-			var l2 := PackedInt32Array()
-			for b in 9:
-				l1.append(at.call(a, b))
-				l2.append(at.call(b, a))
-			units.append(l1)
-			units.append(l2)
-		for b in 9:
-			var box := PackedInt32Array()
-			for k in 9:
-				box.append(at.call((b / 3) * 3 + k / 3, (b % 3) * 3 + k % 3))
-			units.append(box)
-	# The three faces as 9x9 grids for the board (2026-12-02): faces[f] = its 81 cells in reading order (row, column as
-	# seen on screen), face_axes[f] = [column step, row step, top-left corner] in the same units as pos (_iso), so the
-	# board draws each face as a normal 9x9 grid slanted into place. Order: top, left, right.
-	var faces: Array = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
-	for r in 9:
-		for c in 9:
-			faces[0].append(index[Vector3i(c, 8, r)])
-			faces[1].append(index[Vector3i(c, 8 - r, 8)])
-			faces[2].append(index[Vector3i(8, 8 - r, 8 - c)])
-	var axes := [
-		[_iso(Vector3(1, 0, 0)), _iso(Vector3(0, 0, 1)), _iso(Vector3(0, 9, 0))],
-		[_iso(Vector3(1, 0, 0)), _iso(Vector3(0, -1, 0)), _iso(Vector3(0, 9, 9))],
-		[_iso(Vector3(0, 0, -1)), _iso(Vector3(0, -1, 0)), _iso(Vector3(9, 9, 9))],
-	]
-	return {"n": 9, "units": units, "pos": pos, "polys": polys, "grids": [], "faces": faces, "face_axes": axes}
-
-
-static func _iso(p: Vector3) -> Vector2:
-	return Vector2((p.x - p.z) * 0.866, (p.x + p.z) * 0.5 - p.y)
-
-
-static func _face_poly(o: Vector3, a: Vector3, b: Vector3) -> PackedVector2Array:
-	return PackedVector2Array([_iso(o), _iso(o + a), _iso(o + a + b), _iso(o + b)])
 
 
 static func _dedupe(units: Array) -> Array:

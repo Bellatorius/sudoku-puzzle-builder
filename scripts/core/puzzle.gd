@@ -112,11 +112,11 @@ func _init() -> void:
 const SIZES := {"tiny": 4, "giant_12": 12, "giant_16": 16}
 
 
-## Variants made of several overlapping 9x9 grids (GridShapes; Tiny / Giant are SIZES). "cube" (2026-12-02) = three
-## 9x9 faces of a cube sharing their edge cells; its shape has "faces" and the board draws it slanted (Board._cube).
+## Variants made of several overlapping 9x9 grids (GridShapes; Tiny / Giant are SIZES). (The 3D Cube was removed
+## 2026-12-11 at the user's request.)
 ## Circular / hexagonal / triangular aren't playable yet.
 const MULTI := ["twin", "dual", "triple", "gattai", "quad", "windmill", "flower", "samurai", "samurai_x",
-	"jigsaw_samurai", "six_grid", "decathlon", "cube"]
+	"jigsaw_samurai", "six_grid", "decathlon"]
 
 
 static func is_multi(v: String) -> bool:

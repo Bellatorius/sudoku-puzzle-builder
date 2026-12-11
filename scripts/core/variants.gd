@@ -266,9 +266,6 @@ const LIST := [
 	{"id": "decathlon", "name": "Decathlon", "short": "Ten 9×9 grids in a pyramid.",
 		"rules": "Ten classic 9×9 grids stacked in a pyramid of 4, 3, 2 and 1; touching grids share corner boxes. Every row, column and 3×3 box of every grid contains the digits 1 to 9 exactly once. A cell where grids overlap belongs to each of them, so its digit must fit every grid it is in.",
 		"tip": "A marathon: grids that share three or four boxes fill fastest, start there."},
-	{"id": "cube", "name": "3D Cube", "short": "Three faces of a cube, each a 9×9 Sudoku, sharing their edges.",
-		"rules": "Three 9×9 grids are the top, left and right faces of a cube. Every row, column and 3×3 box of every face contains the digits 1 to 9 exactly once. The cells along an edge where two faces meet belong to both faces (the corner cell to all three), so their digits must fit each face they are on.",
-		"tip": "The three edges tie the faces together: a digit on an edge counts in two faces at once, so start along the edges."},
 	{"id": "toroidal", "name": "Toroidal", "short": "Irregular regions wrap around the edges of the grid.",
 		"rules": "Normal Sudoku rules apply. Each row, column and irregular region contains 1 to 9 once. Regions can wrap around the edges: leave the grid on one side and come back on the opposite side.",
 		"tip": "Check the edges: a region can continue on the far side of the grid."},
@@ -335,9 +332,9 @@ const LIST := [
 ]
 ## Variants playable outside CORE (not in the daily rotation, multiplayer, pack builds or "all variants" counts).
 const EXTRA := ["ultimate", "ultimate_6", "ultimate_3", "ultimate_2"]
-## Playable in Freeplay only (not on the road, Quick play, multiplayer, the daily or achievements): 3D Cube (2026-12-02,
-## user's choice "Freeplay only for now").
-const FREEPLAY_ONLY := ["cube"]
+## Playable in Freeplay only (not on the road, Quick play, multiplayer, the daily or achievements). Empty since the
+## 3D Cube was removed (2026-12-11, user's request).
+const FREEPLAY_ONLY: Array = []
 
 
 static func get_info(id: String) -> Dictionary:
@@ -406,7 +403,7 @@ static func multiplayer() -> Array:
 	return CORE + EXTRA
 
 
-## Switch mode (shuffled tiles) works with digits up to 9: every variant but the Giant grids (and the 3D Cube).
+## Switch mode (shuffled tiles) works with digits up to 9: every variant but the Giant grids.
 static func switch_ok(id: String) -> bool:
 	return Puzzle.size_of(id) <= 9 and not id in FREEPLAY_ONLY
 
@@ -430,7 +427,7 @@ const CATEGORIES := [
 	["marks", "Cell Marks", ["even_odd", "axia", "friendly", "pulse", "index", "fortress", "min_max", "clone", "vertex", "slingshot", "prime_composite", "parity_regions", "forbidden_digit", "divisibility"]],
 	["themes", "Letters & Symbols", ["alphabet", "wordoku", "symbol", "color", "roman"]],
 	["global", "Chess & Global Rules", ["king", "knight", "queen", "miracle", "non_consecutive", "dutch_flatmates"]],
-	["multi", "Multi-grid", ["twin", "dual", "triple", "gattai", "quad", "windmill", "flower", "samurai", "samurai_x", "jigsaw_samurai", "six_grid", "decathlon", "cube"]],
+	["multi", "Multi-grid", ["twin", "dual", "triple", "gattai", "quad", "windmill", "flower", "samurai", "samurai_x", "jigsaw_samurai", "six_grid", "decathlon"]],
 	["mini", "Mini 6×6", ["tiny", "mini_classic", "mini_killer", "mini_thermo", "mini_arrow", "mini_jigsaw", "mini_diagonal", "mini_kropki", "mini_xv", "mini_even_odd", "mini_renban", "mini_sandwich", "mini_skyscraper", "mini_xsum", "mini_little_killer", "mini_palindrome", "mini_between", "mini_consecutive", "mini_greater_than", "mini_non_consecutive", "mini_king", "mini_knight", "mini_region_sum", "mini_entropic", "mini_parity_lines", "mini_zipper", "mini_slow_thermo", "mini_kenken", "mini_difference_dots", "mini_ratio_dots", "mini_sum_product_dots"]],
 ]
 

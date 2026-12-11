@@ -26,7 +26,7 @@ LEVELS = ["beginner", "easy", "medium", "hard", "expert", "master"]
 SHARDS = {
     "tiny": 1, "giant_12": 1, "giant_16": 5, "twin": 1, "dual": 1, "triple": 1, "gattai": 1, "quad": 2,
     "windmill": 2, "flower": 1, "samurai": 2, "samurai_x": 2, "jigsaw_samurai": 10, "six_grid": 4,
-    "decathlon": 20, "circular": 1, "hexagonal": 1, "triangular": 1, "cube": 1,
+    "decathlon": 20, "circular": 1, "hexagonal": 1, "triangular": 1,
 }
 VARIANTS = list(SHARDS)
 WORKFLOW = "build_shapes.yml"

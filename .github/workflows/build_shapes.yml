@@ -16,7 +16,7 @@ on:
         description: "Which variant"
         type: choice
         options: [tiny, giant_12, giant_16, twin, dual, triple, gattai, quad, windmill, flower, samurai, samurai_x,
-          jigsaw_samurai, six_grid, decathlon, circular, hexagonal, triangular, cube]
+          jigsaw_samurai, six_grid, decathlon, circular, hexagonal, triangular]
       levels:
         description: 'Levels as a JSON list (ignored when jobs is set)'
         required: false
