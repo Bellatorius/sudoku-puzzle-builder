@@ -54,7 +54,7 @@ var id := ""
 var variant := "classic":
 	set(v):
 		variant = v
-		rule = "ultimate" if v.begins_with("ultimate_") else ("classic" if SIZES.has(v) or is_multi(v) else v.trim_prefix("mini_"))
+		rule = "ultimate" if v.begins_with("ultimate_") else ("classic" if SIZES.has(v) or is_multi(v) or v == "fog" else v.trim_prefix("mini_"))
 		var n := size_of(v)
 		if is_multi(v):
 			size = 9

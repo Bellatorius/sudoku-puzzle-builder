@@ -13,7 +13,7 @@ const CORE := ["classic", "killer", "thermo", "arrow", "jigsaw", "diagonal", "kr
 	"clone", "frame", "numbered_rooms", "rossini", "battlefield", "sum_product_dots", "anti_diagonal", "center_dot", "asterisk", "girandola",
 	"argyle", "queen", "miracle", "magic_square", "toroidal",
 	"ratio_dots", "difference_dots", "product_lines", "difference_lines", "ratio_lines", "prime_composite", "parity_regions", "missing_digit",
-	"forbidden_digit", "divisibility", "kenken", "alphabet", "wordoku", "symbol", "color", "roman",
+	"forbidden_digit", "divisibility", "kenken", "alphabet", "wordoku", "symbol", "color", "roman", "fog",
 	"tiny", "giant_12", "giant_16",
 	"twin", "dual", "triple", "gattai", "quad", "windmill", "flower", "samurai", "samurai_x", "jigsaw_samurai", "six_grid", "decathlon",
 	"mini_classic", "mini_killer", "mini_thermo", "mini_arrow", "mini_jigsaw", "mini_diagonal", "mini_kropki", "mini_xv", "mini_even_odd", "mini_renban", "mini_sandwich", "mini_skyscraper", "mini_xsum", "mini_little_killer", "mini_palindrome", "mini_between", "mini_consecutive", "mini_greater_than", "mini_non_consecutive", "mini_king", "mini_knight", "mini_region_sum", "mini_entropic", "mini_parity_lines", "mini_zipper", "mini_slow_thermo", "mini_kenken", "mini_difference_dots", "mini_ratio_dots", "mini_sum_product_dots"]
@@ -221,6 +221,9 @@ const LIST := [
 	{"id": "magic_square", "name": "Magic Square", "short": "In the centre box, every row, column and diagonal sums to 15.",
 		"rules": "Normal Sudoku rules apply. The centre 3x3 box is a magic square: each of its rows, columns and both diagonals sum to 15.",
 		"tip": "The centre of a magic square is always 5 and its corners are always even."},
+	{"id": "fog", "name": "Fog of War", "short": "Classic Sudoku under fog: only the cells you select show what is in them.",
+		"rules": "Normal Sudoku rules apply. Every cell is covered by fog, the given digits and your own digits and notes too. Only the cells you have selected show what is in them; a cell fogs over again when you select another one.",
+		"tip": "Walk a row, column or box one cell at a time and keep the digits you find in your head. Selecting a whole row or box at once shows all of it."},
 	{"id": "tiny", "name": "Tiny 4×4", "short": "A 4×4 grid: each row, column and 2×2 box holds 1 to 4 once.",
 		"rules": "Fill the 4×4 grid so that every row, every column and every 2×2 box contains the digits 1 to 4 exactly once.",
 		"tip": "With only four digits, a row with three digits placed gives the last one away. Look at the boxes too."},
@@ -395,7 +398,8 @@ static func all_list() -> Array:
 
 ## The 9x9 variants (the daily puzzle rotates through these; not Mini, Tiny or Giant).
 static func standard() -> Array:
-	return CORE.filter(func(v): return not v.begins_with("mini_") and not Puzzle.SIZES.has(v) and not Puzzle.is_multi(v))
+	return CORE.filter(func(v): return not v.begins_with("mini_") and not Puzzle.SIZES.has(v) and not Puzzle.is_multi(v) \
+		and v != "fog")   # (Fog of War is Freeplay / Quick play / multiplayer only for now: not the daily, user 2026-12-14)
 
 
 ## Every playable variant can be raced 1v1 (the user's rule: each new variant goes into multiplayer too).
@@ -405,7 +409,7 @@ static func multiplayer() -> Array:
 
 ## Switch mode (shuffled tiles) works with digits up to 9: every variant but the Giant grids.
 static func switch_ok(id: String) -> bool:
-	return Puzzle.size_of(id) <= 9 and not id in FREEPLAY_ONLY
+	return Puzzle.size_of(id) <= 9 and not id in FREEPLAY_ONLY and id != "fog"   # (Fog: a Switch board shows every tile)
 
 
 static func is_playable(id: String) -> bool:
@@ -419,7 +423,7 @@ static func display_name(id: String) -> String:
 ## Home-page groups: [id, name, variant ids] in display order. Every variant is in exactly one group.
 const CATEGORIES := [
 	["ultimate", "Ultimate", ["ultimate_2", "ultimate_3", "ultimate_6", "ultimate"]],
-	["regions", "Regions", ["classic", "giant_12", "giant_16", "jigsaw", "toroidal", "diagonal", "anti_diagonal", "windoku", "universal", "center_dot", "asterisk", "girandola", "argyle", "magic_square"]],
+	["regions", "Regions", ["classic", "fog", "giant_12", "giant_16", "jigsaw", "toroidal", "diagonal", "anti_diagonal", "windoku", "universal", "center_dot", "asterisk", "girandola", "argyle", "magic_square"]],
 	["lines", "Lines", ["thermo", "slow_thermo", "german_whispers", "dutch_whispers", "renban", "palindrome", "between", "lockout", "zipper", "bishop", "reflection", "region_sum", "entropic", "modular", "parity_lines", "nabner", "product_lines", "difference_lines", "ratio_lines"]],
 	["sums", "Sums & Arrows", ["killer", "little_killer", "arrow", "double_arrow", "pill_arrow", "ten_lines", "kenken"]],
 	["outside", "Outside Clues", ["sandwich", "skyscraper", "xsum", "ascending", "running", "frame", "numbered_rooms", "rossini", "battlefield", "missing_digit"]],
